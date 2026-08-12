@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { createWalkInOrder } from "@/app/admin/actions"
+import { Select } from "@/components/form"
 import { formatUSD } from "@/lib/money"
 import type { CartItem } from "@/lib/types"
 
@@ -82,21 +83,21 @@ export function WalkInOrderForm({
         <div className="space-y-2">
           {rows.map((row, i) => (
             <div key={`${row.product.id}-${i}`} className="flex flex-wrap items-center gap-2">
-              <select
+              <Select
+                width="auto"
+                className="min-w-[160px] flex-1"
                 value={row.product.id}
-                aria-label={`Item ${i + 1} product`}
-                onChange={(e) => {
-                  const product = products.find((p) => p.id === e.target.value)
+                ariaLabel={`Item ${i + 1} product`}
+                onChange={(v) => {
+                  const product = products.find((p) => p.id === v)
                   if (product) setQty(i, product, 1)
                 }}
-                className="min-w-[160px] flex-1 rounded-md border border-edge bg-surface px-2 py-1.5 text-sm outline-none transition focus:border-primary"
-              >
-                {products.map((p) => (
-                  <option key={p.id} value={p.id} disabled={p.stock <= 0}>
-                    {p.name} ({formatUSD(p.price_cents)}, {p.stock} in stock)
-                  </option>
-                ))}
-              </select>
+                options={products.map((p) => ({
+                  value: p.id,
+                  label: `${p.name} (${formatUSD(p.price_cents)}, ${p.stock} in stock)`,
+                  disabled: p.stock <= 0,
+                }))}
+              />
               <input
                 type="number"
                 min={1}

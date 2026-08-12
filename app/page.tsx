@@ -20,9 +20,10 @@ export default async function CatalogPage({ searchParams }: Props) {
     supabase
       .from("products")
       .select(
-        "id, name, description, price_cents, image_url, category_id, producer_id, stock, created_at, producer:producers(name), category:categories(name)"
+        "id, name, description, price_cents, image_url, category_id, producer_id, stock, created_at, producer:producers(name), category:categories(name), product_images(url, position)"
       )
-      .eq("active", true),
+      .eq("active", true)
+      .order("created_at", { ascending: false }),
     supabase.from("producers").select("*").order("name"),
     supabase.from("categories").select("*").order("name"),
   ])

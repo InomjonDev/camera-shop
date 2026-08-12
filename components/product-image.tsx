@@ -77,7 +77,7 @@ export function ProductImage({ id, name, imageUrl, categoryId, producerName }: P
       <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[radial-gradient(120%_120%_at_50%_-10%,rgba(56,189,248,0.14),transparent_55%)] bg-surface-2">
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={imageUrl} alt={name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+          <img src={imageUrl} alt={name} loading="lazy" decoding="async" className="h-full w-full object-contain" />
         ) : (
           <div className="text-primary/80 transition-transform duration-500 group-hover:scale-110">
             {glyph}

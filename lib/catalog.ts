@@ -14,11 +14,18 @@ export type CatalogRowRaw = {
   created_at: string
   producer: { name: string } | { name: string }[] | null
   category: { name: string } | { name: string }[] | null
+  product_images: { url: string; position: number }[] | null
 }
 
 function firstOrNull(v: { name: string } | { name: string }[] | null) {
   if (v === null) return null
   return Array.isArray(v) ? (v[0] ?? null) : v
+}
+
+function firstImageUrl(images: { url: string; position: number }[] | null): string | null {
+  if (!images || images.length === 0) return null
+  const sorted = [...images].sort((a, b) => a.position - b.position)
+  return sorted[0]?.url ?? null
 }
 
 /** Normalize raw catalog rows into the domain `Product` type. The query only
@@ -29,5 +36,6 @@ export function normalizeProducts(rows: CatalogRowRaw[]): Product[] {
     active: true,
     producer: firstOrNull(row.producer),
     category: firstOrNull(row.category),
+    image_url: firstImageUrl(row.product_images) ?? row.image_url,
   }))
 }

@@ -81,3 +81,12 @@ Stack: Next.js (App Router, TS, Tailwind) + Supabase (Postgres, Auth, Storage). 
 - [x] Design system rebuilt per ui-ux-pro-max + frontend-design: dark control-room palette (bg #05080C, surface #0B1118, edge #1B2733, primary sky #38BDF8, accent green #34D399), Inter + Space Grotesk + JetBrains Mono, mono "CAM-###/LIVE" card metadata, custom confirm modal replaces `window.confirm` (admin-action-button)
 - [x] All pages redesigned: catalog, product detail, cart, checkout, login/signup, loyalty, orders, order detail, admin (layout/dashboard/products/orders/customers/tiers/catalog), header, cart button w/ count badge
 - [x] Verified: `npm run lint` ✓, `typecheck` ✓, `test` (5/5) ✓, `build` ✓; browser QA — instant brand filter w/ URL sync, search + empty state + result counter, add-to-cart + cart, owner admin, custom confirm dialog, no console/dev errors
+
+## 12. Product image uploads (2026-08-12)
+- [x] Supabase Storage bucket `product-images` (public read, owner-only write via RLS, 5 MB cap, JPEG/PNG/WebP/GIF/AVIF) — migration `0005_product_images_storage.sql`
+- [x] Owner-guarded upload endpoint `/admin/products/upload` (route handler, size/MIME validation, UUID paths)
+- [x] Admin upload control replaces the Image URL field: pick from device, live previews, progress bar, HEIC→JPEG auto-conversion for iPhone photos, per-photo remove
+- [x] **Multiple photos per product**: `product_images` table (migration `0006`) + gallery on product detail (thumbnails, click to switch); `products.image_url` kept as cover = first photo
+- [x] Cleanup: replaced/removed/deleted images removed from storage automatically
+- [x] UX: add/edit form fully resets after successful create (incl. photos), spinner while uploading/saving, success/error toast, submit disabled while busy
+- [x] Verified: tests 31/31 ✓, lint ✓, typecheck ✓, build ✓; browser QA — 2-photo create → toast + form reset → gallery thumbnails + switch, photo removal cleanup, delete cleanup; RLS verified (customer upload → 403)

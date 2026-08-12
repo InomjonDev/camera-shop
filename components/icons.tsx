@@ -35,6 +35,22 @@ export function MenuIcon({ className, ...rest }: IconProps) {
   )
 }
 
+export function LogoutIcon({ className, ...rest }: IconProps) {
+  return (
+    <svg
+      {...base({ className })}
+      {...rest}
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <path d="m16 17 5-5-5-5M21 12H9" />
+    </svg>
+  )
+}
+
 export function CloseIcon({ className, ...rest }: IconProps) {
   return (
     <svg {...base({ className })} {...rest} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
@@ -98,6 +114,123 @@ export function XIcon({ className, ...rest }: IconProps) {
   return (
     <svg {...base({ className })} {...rest} stroke="currentColor" strokeWidth="2" strokeLinecap="round">
       <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  )
+}
+
+export function UploadIcon({ className, ...rest }: IconProps) {
+  return (
+    <svg
+      {...base({ className })}
+      {...rest}
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M12 15V4M7.5 8.5 12 4l4.5 4.5" />
+      <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+    </svg>
+  )
+}
+
+export function ArrowLeftIcon({ className, ...rest }: IconProps) {
+  return (
+    <svg
+      {...base({ className })}
+      {...rest}
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M19 12H5" />
+      <path d="m11 18-6-6 6-6" />
+    </svg>
+  )
+}
+
+export function ArrowRightIcon({ className, ...rest }: IconProps) {
+  return (
+    <svg
+      {...base({ className })}
+      {...rest}
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M5 12h14" />
+      <path d="m13 6 6 6-6 6" />
+    </svg>
+  )
+}
+
+export function MinusIcon({ className, ...rest }: IconProps) {
+  return (
+    <svg
+      {...base({ className })}
+      {...rest}
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+    >
+      <path d="M5 12h14" />
+    </svg>
+  )
+}
+
+export function ChevronIcon({ className, ...rest }: IconProps) {
+  return (
+    <svg
+      {...base({ className })}
+      {...rest}
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  )
+}
+
+export function UserIcon({ className, ...rest }: IconProps) {
+  return (
+    <svg {...base({ className })} {...rest} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </svg>
+  )
+}
+
+export function SettingsIcon({ className, ...rest }: IconProps) {
+  return (
+    <svg {...base({ className })} {...rest} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+    </svg>
+  )
+}
+
+export function CrownIcon({ className, ...rest }: IconProps) {
+  return (
+    <svg {...base({ className })} {...rest} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 2l2 7h8l-6 4 2 7L12 18l-6 4 2-7-6-4h8z" />
+    </svg>
+  )
+}
+
+export function SpinnerIcon({ className, ...rest }: IconProps) {
+  return (
+    <svg
+      {...base({ className })}
+      {...rest}
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+    >
+      <path d="M12 3a9 9 0 1 0 9 9" />
     </svg>
   )
 }

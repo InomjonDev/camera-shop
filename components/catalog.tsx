@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { CatalogFilters } from "@/components/catalog-filters"
+import { Select } from "@/components/form"
 import { ProductCard } from "@/components/product-card"
 import type { Category, Producer, Product } from "@/lib/types"
 import {
@@ -90,18 +91,13 @@ export function Catalog({ products, producers, categories, initialSearch }: Cata
               </button>
             )}
           </div>
-          <select
+          <Select
+            width="auto"
             value={filters.sort}
-            onChange={(e) => apply({ sort: e.target.value as SortValue })}
-            aria-label="Sort products"
-            className="rounded-md border border-edge bg-surface px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary"
-          >
-            {SORTS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => apply({ sort: v as SortValue })}
+            ariaLabel="Sort products"
+            options={SORTS.map((s) => ({ value: s.value, label: s.label }))}
+          />
           <button
             type="button"
             onClick={() => {

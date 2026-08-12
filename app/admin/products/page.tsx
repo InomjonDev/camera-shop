@@ -11,7 +11,9 @@ export default async function AdminProductsPage() {
     await Promise.all([
       supabase
         .from("products")
-        .select("*, producer:producers(name), category:categories(name)")
+        .select(
+          "*, producer:producers(name), category:categories(name), images:product_images(url)"
+        )
         .order("created_at", { ascending: false }),
       supabase.from("categories").select("*").order("name"),
       supabase.from("producers").select("*").order("name"),

@@ -13,7 +13,7 @@ export function NavLinks({ isOwner }: { isOwner: boolean }) {
   ]
 
   return (
-    <nav className="hidden items-center gap-5 sm:flex">
+    <nav className="hidden items-center gap-1 sm:flex" aria-label="Main navigation">
       {links.map((link) => {
         const active =
           link.href === "/"
@@ -23,16 +23,10 @@ export function NavLinks({ isOwner }: { isOwner: boolean }) {
           <Link
             key={link.href}
             href={link.href}
-            className={`relative font-mono text-xs uppercase tracking-[0.2em] transition ${
-              active ? "text-primary" : "text-muted hover:text-primary"
-            }`}
+            className="nav-link"
+            data-active={active}
+            aria-current={active ? "page" : undefined}
           >
-            <span
-              className={`absolute -bottom-1.5 left-0 right-0 h-px bg-primary shadow-[0_0_8px_rgba(56,189,248,0.8)] transition-opacity duration-200 ${
-                active ? "opacity-100" : "opacity-0"
-              }`}
-              aria-hidden
-            />
             {link.label}
           </Link>
         )

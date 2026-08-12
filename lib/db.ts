@@ -30,7 +30,7 @@ export async function getTiers(): Promise<Tier[]> {
   return (data ?? []) as Tier[]
 }
 
-export async function getProfile(userId: string) {
+export const getProfile = cache(async (userId: string) => {
   const supabase = await createClient()
   const { data } = await supabase
     .from("profiles")
@@ -40,7 +40,7 @@ export async function getProfile(userId: string) {
   return data as
     | { id: string; role: string; full_name: string | null; phone: string | null }
     | null
-}
+})
 
 export async function getCustomerByUserId(userId: string): Promise<Customer | null> {
   const supabase = await createClient()

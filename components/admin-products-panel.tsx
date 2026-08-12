@@ -12,11 +12,15 @@ import {
 } from "@/app/admin/actions"
 import { AnimatedModal } from "@/components/animated-modal"
 import { ConfirmDialog } from "@/components/confirm-dialog"
+import { Button, Field, Select, TextArea, TextInput } from "@/components/form"
+import { ProductImagesUpload } from "@/components/product-images-upload"
 import {
+  CheckIcon,
   EyeIcon,
   EyeOffIcon,
   PencilIcon,
   PlusIcon,
+  SpinnerIcon,
   TrashIcon,
   XIcon,
 } from "@/components/icons"
@@ -33,87 +37,100 @@ type ProductRow = {
   active: boolean
   producer: { name: string } | null
   category: { name: string } | null
+  images?: { url: string }[] | null
 }
 
 type Option = { id: string; name: string }
 
-const INPUT =
-  "w-full rounded-md border border-edge bg-surface px-3 py-2 text-sm outline-none transition focus:border-primary"
+type ToastState = { text: string; error?: boolean }
 
 const ICON =
   "flex h-8 w-8 items-center justify-center rounded-md border transition disabled:opacity-40"
+
+function existingImageUrls(product?: ProductRow | null): string[] {
+  const urls = [...(product?.images?.map((i) => i.url) ?? [])]
+  if (product?.image_url && !urls.includes(product.image_url)) {
+    urls.unshift(product.image_url)
+  }
+  return urls
+}
 
 function ProductFormFields({
   product,
   categories,
   producers,
+  onUploadingChange,
 }: {
   product?: ProductRow | null
   categories: Option[]
   producers: Option[]
+  onUploadingChange: (busy: boolean) => void
 }) {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {product && <input type="hidden" name="id" value={product.id} />}
-      <input
-        name="name"
-        required
-        aria-label="Product name"
-        defaultValue={product?.name ?? ""}
-        placeholder="Product name"
-        className={INPUT}
+      <Field label="Product name" required className="sm:col-span-2">
+        <TextInput
+          name="name"
+          required
+          defaultValue={product?.name ?? ""}
+          placeholder="e.g. Hikvision DS-2CD2366 Dome"
+        />
+      </Field>
+      <Field label="Price" required>
+        <TextInput
+          name="price"
+          type="number"
+          required
+          min={0}
+          step="any"
+          unit="USD"
+          defaultValue={product ? (product.price_cents / 100).toString() : ""}
+          placeholder="0.00"
+        />
+      </Field>
+      <Field label="Stock" hint="Units available for sale — 0 hides the add-to-cart button.">
+        <TextInput
+          name="stock"
+          type="number"
+          min={0}
+          unit="units"
+          defaultValue={product?.stock ?? 0}
+          placeholder="0"
+        />
+      </Field>
+      <ProductImagesUpload
+        name="imageUrls"
+        existingUrls={existingImageUrls(product)}
+        onBusyChange={onUploadingChange}
       />
-      <input
-        name="price"
-        type="number"
-        required
-        min={0}
-        step="any"
-        aria-label="Price in USD"
-        defaultValue={product ? (product.price_cents / 100).toString() : ""}
-        placeholder="Price (USD)"
-        className={INPUT}
-      />
-      <input
-        name="stock"
-        type="number"
-        min={0}
-        aria-label="Stock quantity"
-        defaultValue={product?.stock ?? 0}
-        placeholder="Stock"
-        className={INPUT}
-      />
-      <input
-        name="imageUrl"
-        aria-label="Image URL"
-        defaultValue={product?.image_url ?? ""}
-        placeholder="Image URL (optional)"
-        className={INPUT}
-      />
-      <select name="categoryId" aria-label="Category" defaultValue={product?.category_id ?? ""} className={INPUT}>
-        <option value="">No category</option>
-        {categories.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </select>
-      <select name="producerId" aria-label="Brand" defaultValue={product?.producer_id ?? ""} className={INPUT}>
-        <option value="">No brand</option>
-        {producers.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.name}
-          </option>
-        ))}
-      </select>
-      <textarea
-        name="description"
-        rows={2}
-        aria-label="Description"
-        defaultValue={product?.description ?? ""}
-        placeholder="Description (optional)"
-        className={`${INPUT} sm:col-span-2`}
-      />
+      <Field label="Category">
+        <Select
+          name="categoryId"
+          defaultValue={product?.category_id ?? ""}
+          options={[
+            { value: "", label: "No category" },
+            ...categories.map((c) => ({ value: c.id, label: c.name })),
+          ]}
+        />
+      </Field>
+      <Field label="Brand">
+        <Select
+          name="producerId"
+          defaultValue={product?.producer_id ?? ""}
+          options={[
+            { value: "", label: "No brand" },
+            ...producers.map((p) => ({ value: p.id, label: p.name })),
+          ]}
+        />
+      </Field>
+      <Field label="Description" hint="Sensor, resolution, night vision, connectivity — what the buyer needs to know." className="sm:col-span-2">
+        <TextArea
+          name="description"
+          defaultValue={product?.description ?? ""}
+          placeholder="4 MP · color night vision · PoE · IP67…"
+        />
+      </Field>
     </div>
   )
 }
@@ -131,7 +148,10 @@ export function AdminProductsPanel({
   const [editing, setEditing] = useState<ProductRow | null>(null)
   const [deleting, setDeleting] = useState<ProductRow | null>(null)
   const [busy, setBusy] = useState(false)
+  const [uploadBusy, setUploadBusy] = useState(false)
   const [pending, startTransition] = useTransition()
+  const [toast, setToast] = useState<ToastState | null>(null)
+  const [addFormKey, setAddFormKey] = useState(0)
 
   const closeModals = () => {
     setEditing(null)
@@ -146,6 +166,12 @@ export function AdminProductsPanel({
     return () => window.removeEventListener("keydown", onKey)
   }, [])
 
+  useEffect(() => {
+    if (!toast) return
+    const timer = setTimeout(() => setToast(null), 3000)
+    return () => clearTimeout(timer)
+  }, [toast])
+
   const runToggle = (p: ProductRow) => {
     setBusy(true)
     startTransition(async () => {
@@ -159,16 +185,38 @@ export function AdminProductsPanel({
     const target = deleting
     setBusy(true)
     startTransition(async () => {
-      await deleteProduct(target.id)
+      const result = await deleteProduct(target.id)
       setBusy(false)
       setDeleting(null)
+      if (result.ok) {
+        setToast({ text: "Product deleted" })
+      } else {
+        setToast({ text: result.error ?? "Couldn't delete the product", error: true })
+      }
+    })
+  }
+
+  const submitCreate = (formData: FormData) => {
+    startTransition(async () => {
+      const result = await createProduct(formData)
+      if (result.ok) {
+        setAddFormKey((k) => k + 1)
+        setToast({ text: "Product created" })
+      } else {
+        setToast({ text: result.error ?? "Couldn't create the product", error: true })
+      }
     })
   }
 
   const submitEdit = (formData: FormData) => {
     startTransition(async () => {
-      await updateProduct(formData)
-      setEditing(null)
+      const result = await updateProduct(formData)
+      if (result.ok) {
+        setEditing(null)
+        setToast({ text: "Changes saved" })
+      } else {
+        setToast({ text: result.error ?? "Couldn't save the changes", error: true })
+      }
     })
   }
 
@@ -226,14 +274,14 @@ export function AdminProductsPanel({
         <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-muted">
           {products.length} products
         </h2>
-        <button
+        <Button
           type="button"
           onClick={() => setTrayOpen((v) => !v)}
-          className="flex items-center gap-2 rounded-md bg-accent px-3.5 py-2 text-sm font-semibold text-background transition hover:bg-accent/85 active:scale-[0.98]"
+          variant={trayOpen ? "ghost" : "primary"}
         >
           <PlusIcon className="h-3.5 w-3.5" />
           {trayOpen ? "Close" : "Add product"}
-        </button>
+        </Button>
       </div>
 
       <AnimatePresence initial={false}>
@@ -249,14 +297,28 @@ export function AdminProductsPanel({
               <h2 className="mb-4 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-muted">
                 Add product
               </h2>
-              <form action={createProduct} className="space-y-4">
-                <ProductFormFields product={null} categories={categories} producers={producers} />
-                <button
+              <form key={addFormKey} action={submitCreate} className="space-y-4">
+                <ProductFormFields
+                  product={null}
+                  categories={categories}
+                  producers={producers}
+                  onUploadingChange={setUploadBusy}
+                />
+                <Button
                   type="submit"
-                  className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-background transition hover:bg-accent/85 active:scale-[0.98]"
+                  disabled={uploadBusy || pending}
+                  aria-busy={uploadBusy || pending}
+                  className="w-full sm:w-auto"
                 >
-                  Add product
-                </button>
+                  {uploadBusy || pending ? (
+                    <>
+                      <SpinnerIcon className="h-3.5 w-3.5 animate-spin" />
+                      {uploadBusy ? "Uploading…" : "Adding…"}
+                    </>
+                  ) : (
+                    "Add product"
+                  )}
+                </Button>
               </form>
             </div>
           </motion.div>
@@ -344,22 +406,30 @@ export function AdminProductsPanel({
             </button>
           </div>
           <form action={submitEdit} className="space-y-4">
-            <ProductFormFields product={editing} categories={categories} producers={producers} />
+            <ProductFormFields
+              product={editing}
+              categories={categories}
+              producers={producers}
+              onUploadingChange={setUploadBusy}
+            />
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setEditing(null)}
-                className="rounded-md border border-edge px-4 py-2 text-sm transition hover:border-primary/50"
-              >
+              <Button type="button" variant="ghost" onClick={() => setEditing(null)}>
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
-                disabled={pending}
-                className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-background transition hover:bg-accent/85 active:scale-[0.98] disabled:opacity-40"
+                disabled={pending || uploadBusy}
+                aria-busy={pending || uploadBusy}
               >
-                {pending ? "Saving…" : "Save changes"}
-              </button>
+                {pending || uploadBusy ? (
+                  <>
+                    <SpinnerIcon className="h-3.5 w-3.5 animate-spin" />
+                    {uploadBusy ? "Uploading…" : "Saving…"}
+                  </>
+                ) : (
+                  "Save changes"
+                )}
+              </Button>
             </div>
           </form>
         </AnimatedModal>
@@ -373,6 +443,30 @@ export function AdminProductsPanel({
           busy={busy}
         />
       )}
+
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: 12, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.96 }}
+            transition={{ duration: 0.18, ease: [0.25, 0.1, 0.25, 1] }}
+            role="status"
+            className={`fixed bottom-4 right-4 z-[70] flex items-center gap-2.5 rounded-md border px-4 py-3 shadow-2xl ${
+              toast.error
+                ? "border-red-500/50 bg-surface text-red-300"
+                : "border-accent/50 bg-surface text-accent"
+            }`}
+          >
+            {toast.error ? (
+              <XIcon className="h-4 w-4 shrink-0" />
+            ) : (
+              <CheckIcon className="h-4 w-4 shrink-0" />
+            )}
+            <span className="text-sm font-medium">{toast.text}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

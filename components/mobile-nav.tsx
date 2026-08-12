@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useState, useEffect, useRef } from "react"
+import { motion, AnimatePresence } from "motion/react"
 import { signOut } from "@/app/auth/actions"
 import { CloseIcon, MenuIcon } from "@/components/icons"
 
@@ -39,60 +40,98 @@ export function MobileNav({
 
   return (
     <nav ref={ref} className="relative sm:hidden" aria-label="Main menu">
-      <button
+      <motion.button
         type="button"
         aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
         aria-controls="mobile-nav-menu"
         onClick={() => setOpen((v) => !v)}
-        className="flex h-9 w-9 items-center justify-center rounded-md border border-edge text-muted transition hover:border-primary/60 hover:text-primary active:scale-[0.95]"
+        whileTap={{ scale: 0.92 }}
+        className="flex h-10 w-10 items-center justify-center rounded-xl border border-edge bg-surface text-muted transition hover:border-primary/40 hover:text-primary hover:bg-surface-2"
       >
-        {open ? <CloseIcon /> : <MenuIcon />}
-      </button>
-
-      <div
-        id="mobile-nav-menu"
-        className={`absolute right-0 top-full z-50 mt-2 w-56 origin-top-right rounded-md border border-edge bg-surface p-2 shadow-2xl transition duration-150 ${
-          open
-            ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
-            : "pointer-events-none -translate-y-1 scale-[0.97] opacity-0"
-        }`}
-        aria-hidden={!open}
-      >
-        {links.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            onClick={() => setOpen(false)}
-            className="block rounded-md px-3 py-2 font-mono text-xs uppercase tracking-[0.2em] text-zinc-300 transition hover:bg-surface-2 hover:text-primary"
-            tabIndex={open ? 0 : -1}
-          >
-            {link.label}
-          </Link>
-        ))}
-        <div className="mt-1 border-t border-edge pt-1">
-          {signedIn ? (
-            <form action={signOut}>
-              <button
-                type="submit"
-                tabIndex={open ? 0 : -1}
-                className="block w-full rounded-md px-3 py-2 text-left font-mono text-xs uppercase tracking-[0.2em] text-zinc-300 transition hover:bg-surface-2 hover:text-red-400"
-              >
-                Sign out
-              </button>
-            </form>
+        <AnimatePresence mode="wait">
+          {open ? (
+            <CloseIcon key="close" className="h-5 w-5" />
           ) : (
-            <Link
-              href="/login"
-              onClick={() => setOpen(false)}
-              tabIndex={open ? 0 : -1}
-              className="block rounded-md px-3 py-2 font-mono text-xs uppercase tracking-[0.2em] text-zinc-300 transition hover:bg-surface-2 hover:text-primary"
-            >
-              Sign in
-            </Link>
+            <MenuIcon key="menu" className="h-5 w-5" />
           )}
-        </div>
-      </div>
+        </AnimatePresence>
+      </motion.button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="mobile-nav-menu"
+            initial={{ opacity: 0, transform: "translateY(-8px) scale(0.98)", filter: "blur(4px)" }}
+            animate={{ opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0px)" }}
+            exit={{ opacity: 0, transform: "translateY(-8px) scale(0.98)", filter: "blur(4px)" }}
+            transition={{ type: "spring", stiffness: 400, damping: 30 }}
+            className="mobile-menu absolute right-0 top-full z-50 mt-3 w-64 origin-top-right rounded-2xl border border-edge bg-surface/95 backdrop-blur-xl shadow-2xl"
+            role="menu"
+            aria-orientation="vertical"
+          >
+            <div className="p-2 space-y-1">
+              {links.map((link, index) => (
+                <motion.div
+                  key={link.href}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  transition={{ delay: index * 0.04, type: "spring", stiffness: 400, damping: 30 }}
+                >
+                  <Link
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    className="mobile-menu-link flex items-center gap-3 w-full rounded-xl px-4 py-3 text-sm font-medium text-zinc-300"
+                    role="menuitem"
+                    tabIndex={open ? 0 : -1}
+                    data-active={false}
+                  >
+                    {link.label}
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
+
+            <div className="border-t border-edge p-2">
+              {signedIn ? (
+                <form action={signOut}>
+                  <motion.button
+                    type="submit"
+                    onClick={() => setOpen(false)}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                    className="mobile-menu-link flex items-center gap-3 w-full rounded-xl px-4 py-3 text-sm font-medium text-zinc-300"
+                    role="menuitem"
+                    tabIndex={open ? 0 : -1}
+                  >
+                    Sign out
+                  </motion.button>
+                </form>
+              ) : (
+                <motion.div
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                >
+                  <Link
+                    href="/login"
+                    onClick={() => setOpen(false)}
+                    className="mobile-menu-link flex items-center gap-3 w-full rounded-xl px-4 py-3 text-sm font-medium text-zinc-300"
+                    role="menuitem"
+                    tabIndex={open ? 0 : -1}
+                  >
+                    Sign in
+                  </Link>
+                </motion.div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </nav>
   )
 }

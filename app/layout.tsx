@@ -5,6 +5,7 @@ import { CartProvider } from "@/components/cart-context";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { MotionProvider } from "@/components/motion-provider";
+import { ViewTransitionGuard } from "@/components/view-transition-guard";
 import { getSiteUrl } from "@/lib/site-url";
 
 const inter = Inter({
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <MotionProvider>
           <CartProvider>
+            <ViewTransitionGuard />
             <a
               href="#main"
               className="skip-link"
