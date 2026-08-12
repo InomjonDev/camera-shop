@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
+import { getSupabaseEnv } from "@/lib/supabase/env"
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
@@ -15,7 +16,13 @@ export async function GET(request: Request) {
     const supabase = await createClient()
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) return NextResponse.redirect(`${origin}${safeNext}`)
-    console.error("[auth/callback] exchangeCodeForSession failed:", error.code, error.message)
+    const { url, key } = getSupabaseEnv()
+    console.error(
+      "[auth/callback] exchangeCodeForSession failed:",
+      error.code,
+      error.message,
+      { url, keyHead: key.slice(0, 14), keyTail: key.slice(-4), keyLen: key.length }
+    )
   } else {
     console.error("[auth/callback] missing code in callback", request.url)
   }
