@@ -1,0 +1,63 @@
+"use client"
+
+import { useState } from "react"
+import { AnimatePresence, motion } from "motion/react"
+import { useCart } from "@/components/cart-context"
+import type { CartItem } from "@/lib/types"
+
+export function AddToCart({ item }: { item: Omit<CartItem, "quantity"> }) {
+  const { addItem } = useCart()
+  const [added, setAdded] = useState(false)
+
+  return (
+    <motion.button
+      type="button"
+      whileTap={{ scale: 0.98 }}
+      onClick={() => {
+        addItem({ ...item, quantity: 1 })
+        setAdded(true)
+        setTimeout(() => setAdded(false), 1600)
+      }}
+      className={`relative w-full overflow-hidden rounded-md px-4 py-3 font-semibold transition-colors duration-200 ${
+        added
+          ? "bg-accent/15 text-accent ring-1 ring-accent/50"
+          : "bg-accent text-background hover:bg-accent/85"
+      }`}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        {added ? (
+          <motion.span
+            key="added"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="flex items-center justify-center gap-2"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden>
+              <path
+                d="M4.5 12.5 10 18l9.5-12"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            Added to cart
+          </motion.span>
+        ) : (
+          <motion.span
+            key="idle"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="block"
+          >
+            Add to cart
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </motion.button>
+  )
+}
