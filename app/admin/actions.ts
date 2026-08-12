@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server"
 import { getOwnerRole } from "@/lib/db"
 import { placeOrder } from "@/lib/orders"
 import { dollarsToCents } from "@/lib/money"
+import { slugify } from "@/lib/utils"
 import type { CartItem } from "@/lib/types"
 
 async function requireOwner(): Promise<boolean> {
@@ -154,7 +155,7 @@ export async function createCategory(formData: FormData) {
   const supabase = await createClient()
   const name = String(formData.get("name") ?? "").trim()
   if (!name) return
-  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")
+  const slug = slugify(name)
   const { error } = await supabase.from("categories").insert({ name, slug })
   if (error) return
   revalidatePath("/admin/catalog")

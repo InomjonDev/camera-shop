@@ -1,21 +1,6 @@
 import Link from "next/link"
 import { getSession } from "@/lib/db"
-
-function BrandMark() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden>
-      <path
-        d="M3.5 6h10v12h-10zM13.5 10h7v8h-7z"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-      />
-      <circle cx="9" cy="12" r="2.6" stroke="#34d399" strokeWidth="1.6" />
-      <circle cx="17" cy="14" r="1.3" fill="#38bdf8" />
-      <path d="M6 3.5v2.5M10 3.5v2.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-    </svg>
-  )
-}
+import { CameraLogo } from "@/components/icons"
 
 export async function Footer() {
   const { user, role } = await getSession()
@@ -27,7 +12,7 @@ export async function Footer() {
         <div>
           <Link href="/" className="inline-flex items-center gap-2.5">
             <span className="text-primary">
-              <BrandMark />
+              <CameraLogo className="h-5 w-5" />
             </span>
             <span className="font-display text-lg font-bold tracking-tight">
               Sentinel<span className="text-primary">.</span>security

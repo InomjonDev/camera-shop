@@ -1,8 +1,7 @@
 "use server"
 
 import { createClient } from "@/lib/supabase/server"
-import { getCustomerByUserId, getOrCreateCustomer } from "@/lib/db"
-import { getTiers } from "@/lib/db"
+import { getCustomerByUserId, getOrCreateCustomer, getTiers } from "@/lib/db"
 import { getTier } from "@/lib/loyalty"
 import { placeOrder } from "@/lib/orders"
 import type { CartItem } from "@/lib/types"

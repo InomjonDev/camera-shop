@@ -1,8 +1,7 @@
 "use client"
 
-import { useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { animate, useInView } from "motion/react"
-import { useEffect, useState } from "react"
 
 export function CountUp({ value, delay = 0 }: { value: number; delay?: number }) {
   const ref = useRef<HTMLSpanElement>(null)

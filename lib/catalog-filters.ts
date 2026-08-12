@@ -1,3 +1,5 @@
+import type { Product } from "@/lib/types"
+
 export const SORTS = [
   { value: "newest", label: "Newest" },
   { value: "price-asc", label: "Price: low to high" },
@@ -73,4 +75,34 @@ export function toSearch(f: Filters): string {
   if (f.sort !== "newest") params.set("sort", f.sort)
   const s = params.toString()
   return s ? `/?${s}` : "/"
+}
+
+/** Coerce a raw price input to a nullable number; empty/invalid stays null. */
+export function priceFromInput(value: string): number | null {
+  if (value === "") return null
+  const n = Number(value)
+  return Number.isFinite(n) && n >= 0 ? n : null
+}
+
+function matchesFilters(p: Product, f: Filters): boolean {
+  if (f.producers.length > 0 && (!p.producer_id || !f.producers.includes(p.producer_id)))
+    return false
+  if (f.category && p.category_id !== f.category) return false
+  if (f.min !== null && p.price_cents < f.min * 100) return false
+  if (f.max !== null && p.price_cents > f.max * 100) return false
+  if (f.q) {
+    const q = f.q.toLowerCase()
+    const haystack = `${p.name} ${p.description ?? ""} ${p.producer?.name ?? ""} ${p.category?.name ?? ""}`.toLowerCase()
+    if (!haystack.includes(q)) return false
+  }
+  return true
+}
+
+/** Pure filter + sort. Never mutates the input array. */
+export function applyFilters(products: Product[], f: Filters): Product[] {
+  const list = products.filter((p) => matchesFilters(p, f))
+  if (f.sort === "price-asc") list.sort((a, b) => a.price_cents - b.price_cents)
+  else if (f.sort === "price-desc") list.sort((a, b) => b.price_cents - a.price_cents)
+  else list.sort((a, b) => b.created_at.localeCompare(a.created_at))
+  return list
 }

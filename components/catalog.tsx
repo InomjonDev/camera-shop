@@ -7,6 +7,7 @@ import { ProductCard } from "@/components/product-card"
 import type { Category, Producer, Product } from "@/lib/types"
 import {
   SORTS,
+  applyFilters,
   filtersActive,
   parseFilters,
   toSearch,
@@ -48,25 +49,10 @@ export function Catalog({ products, producers, categories, initialSearch }: Cata
   const resetFilters = () =>
     apply({ producers: [], category: null, min: null, max: null, q: "" })
 
-  const filtered = useMemo(() => {
-    const q = filters.q.toLowerCase()
-    const match = (p: Product) => {
-      if (filters.producers.length > 0 && (!p.producer_id || !filters.producers.includes(p.producer_id))) return false
-      if (filters.category && p.category_id !== filters.category) return false
-      if (filters.min !== null && p.price_cents < filters.min * 100) return false
-      if (filters.max !== null && p.price_cents > filters.max * 100) return false
-      if (q) {
-        const haystack = `${p.name} ${p.description ?? ""} ${p.producer?.name ?? ""} ${p.category?.name ?? ""}`.toLowerCase()
-        if (!haystack.includes(q)) return false
-      }
-      return true
-    }
-    const list = products.filter(match)
-    if (filters.sort === "price-asc") list.sort((a, b) => a.price_cents - b.price_cents)
-    else if (filters.sort === "price-desc") list.sort((a, b) => b.price_cents - a.price_cents)
-    else list.sort((a, b) => b.created_at.localeCompare(a.created_at))
-    return list
-  }, [products, filters])
+  const filtered = useMemo(
+    () => applyFilters(products, filters),
+    [products, filters]
+  )
 
   const hasFilters = filtersActive(filters)
 

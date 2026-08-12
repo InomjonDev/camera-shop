@@ -1,7 +1,7 @@
 "use client"
 
 import type { Category, Producer } from "@/lib/types"
-import { filtersActive, type Filters } from "@/lib/catalog-filters"
+import { filtersActive, priceFromInput, type Filters } from "@/lib/catalog-filters"
 
 type Props = {
   producers: Producer[]
@@ -123,9 +123,7 @@ export function CatalogFilters({
             placeholder="Min"
             aria-label="Minimum price"
             value={filters.min ?? ""}
-            onChange={(e) =>
-              onChange({ min: e.target.value === "" ? null : Number(e.target.value) })
-            }
+            onChange={(e) => onChange({ min: priceFromInput(e.target.value) })}
             className="w-full rounded-md border border-edge bg-surface px-3 py-2 text-sm outline-none transition focus:border-primary"
           />
           <span className="text-muted">–</span>
@@ -136,9 +134,7 @@ export function CatalogFilters({
             placeholder="Max"
             aria-label="Maximum price"
             value={filters.max ?? ""}
-            onChange={(e) =>
-              onChange({ max: e.target.value === "" ? null : Number(e.target.value) })
-            }
+            onChange={(e) => onChange({ max: priceFromInput(e.target.value) })}
             className="w-full rounded-md border border-edge bg-surface px-3 py-2 text-sm outline-none transition focus:border-primary"
           />
         </div>

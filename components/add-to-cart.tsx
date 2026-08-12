@@ -1,13 +1,23 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { useCart } from "@/components/cart-context"
+import { CheckIcon } from "@/components/icons"
 import type { CartItem } from "@/lib/types"
+
+const FEEDBACK_MS = 1600
 
 export function AddToCart({ item }: { item: Omit<CartItem, "quantity"> }) {
   const { addItem } = useCart()
   const [added, setAdded] = useState(false)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (timer.current) clearTimeout(timer.current)
+    }
+  }, [])
 
   return (
     <motion.button
@@ -16,7 +26,8 @@ export function AddToCart({ item }: { item: Omit<CartItem, "quantity"> }) {
       onClick={() => {
         addItem({ ...item, quantity: 1 })
         setAdded(true)
-        setTimeout(() => setAdded(false), 1600)
+        if (timer.current) clearTimeout(timer.current)
+        timer.current = setTimeout(() => setAdded(false), FEEDBACK_MS)
       }}
       className={`relative w-full overflow-hidden rounded-md px-4 py-3 font-semibold transition-colors duration-200 ${
         added
@@ -34,15 +45,7 @@ export function AddToCart({ item }: { item: Omit<CartItem, "quantity"> }) {
             transition={{ duration: 0.18, ease: "easeOut" }}
             className="flex items-center justify-center gap-2"
           >
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden>
-              <path
-                d="M4.5 12.5 10 18l9.5-12"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <CheckIcon className="h-4 w-4" />
             Added to cart
           </motion.span>
         ) : (

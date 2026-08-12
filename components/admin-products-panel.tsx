@@ -11,6 +11,15 @@ import {
   updateProduct,
 } from "@/app/admin/actions"
 import { AnimatedModal } from "@/components/animated-modal"
+import { ConfirmDialog } from "@/components/confirm-dialog"
+import {
+  EyeIcon,
+  EyeOffIcon,
+  PencilIcon,
+  PlusIcon,
+  TrashIcon,
+  XIcon,
+} from "@/components/icons"
 
 type ProductRow = {
   id: string
@@ -33,57 +42,6 @@ const INPUT =
 
 const ICON =
   "flex h-8 w-8 items-center justify-center rounded-md border transition disabled:opacity-40"
-
-function PencilIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-      <path d="M4 20h4L20 8l-4-4L4 16v4z" strokeLinejoin="round" />
-      <path d="M14 6l4 4" />
-    </svg>
-  )
-}
-
-function EyeIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-      <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" />
-      <circle cx="12" cy="12" r="2.6" />
-    </svg>
-  )
-}
-
-function EyeOffIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-      <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" />
-      <path d="M5 5l14 14M9.5 10.5a2.5 2.5 0 003 3M4.5 8.8A10.5 10.5 0 002 12s3.5 6 10 6c1.8 0 3.4-.4 4.8-1M19.5 8.8A10.6 10.6 0 0122 12s-3.5 6-10 6" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function TrashIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-function PlusIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-      <path d="M12 5v14M5 12h14" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function XIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-      <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
-    </svg>
-  )
-}
 
 function ProductFormFields({
   product,
@@ -157,42 +115,6 @@ function ProductFormFields({
         className={`${INPUT} sm:col-span-2`}
       />
     </div>
-  )
-}
-
-function ConfirmModal({
-  title,
-  onCancel,
-  onConfirm,
-  busy,
-}: {
-  title: string
-  onCancel: () => void
-  onConfirm: () => void
-  busy: boolean
-}) {
-  return (
-    <AnimatedModal open onClose={onCancel} title={title}>
-      <p className="font-display text-lg font-semibold">{title}</p>
-      <p className="mt-1 text-sm text-muted">This action cannot be undone.</p>
-      <div className="mt-5 flex justify-end gap-2">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-md border border-edge px-3 py-1.5 text-sm text-zinc-300 transition hover:border-primary/50"
-        >
-          Cancel
-        </button>
-        <button
-          type="button"
-          onClick={onConfirm}
-          disabled={busy}
-          className="rounded-md bg-red-500 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-red-400 disabled:opacity-40"
-        >
-          {busy ? "…" : "Confirm"}
-        </button>
-      </div>
-    </AnimatedModal>
   )
 }
 
@@ -271,7 +193,7 @@ export function AdminProductsPanel({
         onClick={() => setEditing(p)}
         className={`${ICON} border-edge text-zinc-300 hover:border-primary/60 hover:text-primary`}
       >
-        <PencilIcon />
+        <PencilIcon className="h-3.5 w-3.5" />
       </button>
       <button
         type="button"
@@ -284,7 +206,7 @@ export function AdminProductsPanel({
             : "text-zinc-500 hover:border-red-500/60 hover:text-red-400"
         }`}
       >
-        {p.active ? <EyeIcon /> : <EyeOffIcon />}
+        {p.active ? <EyeIcon className="h-3.5 w-3.5" /> : <EyeOffIcon className="h-3.5 w-3.5" />}
       </button>
       <button
         type="button"
@@ -293,7 +215,7 @@ export function AdminProductsPanel({
         onClick={() => setDeleting(p)}
         className={`${ICON} border-edge text-zinc-400 hover:border-red-500/60 hover:text-red-400`}
       >
-        <TrashIcon />
+        <TrashIcon className="h-3.5 w-3.5" />
       </button>
     </div>
   )
@@ -309,7 +231,7 @@ export function AdminProductsPanel({
           onClick={() => setTrayOpen((v) => !v)}
           className="flex items-center gap-2 rounded-md bg-accent px-3.5 py-2 text-sm font-semibold text-background transition hover:bg-accent/85 active:scale-[0.98]"
         >
-          <PlusIcon />
+          <PlusIcon className="h-3.5 w-3.5" />
           {trayOpen ? "Close" : "Add product"}
         </button>
       </div>
@@ -418,7 +340,7 @@ export function AdminProductsPanel({
               onClick={() => setEditing(null)}
               className="rounded-md border border-edge p-1.5 text-muted transition hover:border-primary/60 hover:text-primary"
             >
-              <XIcon />
+              <XIcon className="h-4 w-4" />
             </button>
           </div>
           <form action={submitEdit} className="space-y-4">
@@ -444,7 +366,7 @@ export function AdminProductsPanel({
       )}
 
       {deleting && (
-        <ConfirmModal
+        <ConfirmDialog
           title={`Delete "${deleting.name}"?`}
           onCancel={() => setDeleting(null)}
           onConfirm={runDelete}

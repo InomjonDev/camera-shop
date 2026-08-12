@@ -5,11 +5,7 @@ import { createClient } from "@/lib/supabase/server"
 import { getCustomerByUserId } from "@/lib/db"
 import { formatUSD } from "@/lib/money"
 import { PageTransition } from "@/components/page-transition"
-import {
-  ORDER_STATUS_BADGE,
-  ORDER_STATUS_LABEL,
-  type OrderStatus,
-} from "@/lib/status"
+import { OrderStatusBadge } from "@/components/order-status-badge"
 
 export const dynamic = "force-dynamic"
 
@@ -57,20 +53,14 @@ export default async function OrdersPage() {
                     {new Date(order.created_at).toLocaleString("en-US", {
                       dateStyle: "medium",
                     })}{" "}
-                    · #{(order.id as string).slice(0, 8).toUpperCase()}
+                    · #{order.id.slice(0, 8).toUpperCase()}
                   </p>
                   <p className="mt-0.5 font-display text-lg font-semibold">
                     {formatUSD(order.total_cents)}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span
-                    className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
-                      ORDER_STATUS_BADGE[order.status as OrderStatus] ?? ""
-                    }`}
-                  >
-                    {ORDER_STATUS_LABEL[order.status as OrderStatus] ?? order.status}
-                  </span>
+                  <OrderStatusBadge status={order.status} />
                   <Link
                     href={`/orders/${order.id}`}
                     transitionTypes={["nav-forward"]}

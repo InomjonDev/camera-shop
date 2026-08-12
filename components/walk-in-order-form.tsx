@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { createWalkInOrder } from "@/app/admin/actions"
+import { formatUSD } from "@/lib/money"
 import type { CartItem } from "@/lib/types"
 
 type ProductOption = {
@@ -92,7 +93,7 @@ export function WalkInOrderForm({
               >
                 {products.map((p) => (
                   <option key={p.id} value={p.id} disabled={p.stock <= 0}>
-                    {p.name} (${(p.price_cents / 100).toFixed(2)}, {p.stock} in stock)
+                    {p.name} ({formatUSD(p.price_cents)}, {p.stock} in stock)
                   </option>
                 ))}
               </select>

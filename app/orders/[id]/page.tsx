@@ -5,10 +5,8 @@ import { createClient } from "@/lib/supabase/server"
 import { formatUSD } from "@/lib/money"
 import { first } from "@/lib/utils"
 import { PageTransition } from "@/components/page-transition"
-import {
-  ORDER_STATUS_BADGE,
-  type OrderStatus,
-} from "@/lib/status"
+import { OrderStatusBadge } from "@/components/order-status-badge"
+import type { OrderItem } from "@/lib/types"
 
 export const dynamic = "force-dynamic"
 
@@ -75,16 +73,9 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
       <div className="rounded-md border border-edge bg-surface p-6">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-xl font-bold">
-            Order #{(order.id as string).slice(0, 8).toUpperCase()}
+            Order #{order.id.slice(0, 8).toUpperCase()}
           </h2>
-          <span
-            className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
-              ORDER_STATUS_BADGE[order.status as OrderStatus] ??
-              "border-primary/40 bg-primary/10 text-primary"
-            }`}
-          >
-            {order.status}
-          </span>
+          <OrderStatusBadge status={order.status} />
         </div>
         <p className="mt-1 font-mono text-xs text-muted">
           Placed{" "}
@@ -95,21 +86,14 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
         </p>
 
         <ul className="mt-5 space-y-2 text-sm">
-          {(order.items ?? []).map(
-            (item: {
-              id: string
-              name: string
-              unit_price_cents: number
-              quantity: number
-            }) => (
-              <li key={item.id} className="flex justify-between gap-2">
-                <span className="text-zinc-300">
-                  {item.quantity}× {item.name}
-                </span>
-                <span>{formatUSD(item.unit_price_cents * item.quantity)}</span>
-              </li>
-            )
-          )}
+          {(order.items ?? []).map((item: OrderItem) => (
+            <li key={item.id} className="flex justify-between gap-2">
+              <span className="text-zinc-300">
+                {item.quantity}× {item.name}
+              </span>
+              <span>{formatUSD(item.unit_price_cents * item.quantity)}</span>
+            </li>
+          ))}
         </ul>
 
         <div className="mt-4 space-y-1.5 border-t border-edge pt-4 text-sm">

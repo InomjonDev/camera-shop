@@ -5,6 +5,7 @@ import { CartProvider } from "@/components/cart-context";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { MotionProvider } from "@/components/motion-provider";
+import { getSiteUrl } from "@/lib/site-url";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -21,13 +22,8 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  process.env.NEXT_PUBLIC_VERCEL_URL ??
-  "http://localhost:3000";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl.startsWith("http") ? siteUrl : `https://${siteUrl}`),
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: "Sentinel — Security Cameras & Surveillance",
     template: "%s — Sentinel Security",

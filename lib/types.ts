@@ -76,3 +76,10 @@ export type CartItem = {
   imageUrl: string | null
   quantity: number
 }
+
+export type CheckoutInfo = {
+  customerId: string
+  fullName: string
+  tierName: string | null
+  discountPct: number
+}

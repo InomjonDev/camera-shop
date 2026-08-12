@@ -4,11 +4,8 @@ import { PageTransition } from "@/components/page-transition"
 import { formatUSD } from "@/lib/money"
 import { setOrderStatus } from "@/app/admin/actions"
 import { AdminActionButton } from "@/components/admin-action-button"
-import {
-  ORDER_STATUS_BADGE,
-  ORDER_STATUS_LABEL,
-  type OrderStatus,
-} from "@/lib/status"
+import { OrderStatusBadge } from "@/components/order-status-badge"
+import type { OrderItem } from "@/lib/types"
 
 export const dynamic = "force-dynamic"
 
@@ -43,7 +40,7 @@ export default async function AdminOrdersPage() {
                 {order.customer?.full_name ?? "Unknown customer"}
               </p>
               <p className="font-mono text-xs text-muted">
-                #{String(order.id).slice(0, 8).toUpperCase()} ·{" "}
+                #{order.id.slice(0, 8).toUpperCase()} ·{" "}
                 {new Date(order.created_at).toLocaleString("en-US", {
                   dateStyle: "medium",
                   timeStyle: "short",
@@ -51,13 +48,7 @@ export default async function AdminOrdersPage() {
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <span
-                className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
-                  ORDER_STATUS_BADGE[order.status as OrderStatus] ?? ""
-                }`}
-              >
-                {ORDER_STATUS_LABEL[order.status as OrderStatus] ?? order.status}
-              </span>
+              <OrderStatusBadge status={order.status} />
               <span className="font-display font-semibold">{formatUSD(order.total_cents)}</span>
               <div className="flex gap-2">
                 {order.status !== "paid" && (
@@ -84,21 +75,14 @@ export default async function AdminOrdersPage() {
               Items ({order.items?.length ?? 0})
             </summary>
             <ul className="mt-2 space-y-1 text-sm text-zinc-400">
-              {(order.items ?? []).map(
-                (item: {
-                  id: string
-                  name: string
-                  unit_price_cents: number
-                  quantity: number
-                }) => (
-                  <li key={item.id} className="flex justify-between">
-                    <span>
-                      {item.quantity}× {item.name}
-                    </span>
-                    <span>{formatUSD(item.unit_price_cents * item.quantity)}</span>
-                  </li>
-                )
-              )}
+              {(order.items ?? []).map((item: OrderItem) => (
+                <li key={item.id} className="flex justify-between">
+                  <span>
+                    {item.quantity}× {item.name}
+                  </span>
+                  <span>{formatUSD(item.unit_price_cents * item.quantity)}</span>
+                </li>
+              ))}
               <li className="flex justify-between border-t border-edge pt-1 text-zinc-300">
                 <span>Subtotal</span>
                 <span>{formatUSD(order.subtotal_cents)}</span>

@@ -2,7 +2,8 @@ import { createClient } from "@/lib/supabase/server"
 import { Catalog } from "@/components/catalog"
 import { PageTransition } from "@/components/page-transition"
 import { SuspenseEnter } from "@/components/suspense-enter"
-import type { Category, Product, Producer } from "@/lib/types"
+import { normalizeProducts } from "@/lib/catalog"
+import type { Category, Producer } from "@/lib/types"
 
 export const metadata = { title: "Catalog" }
 
@@ -30,7 +31,7 @@ export default async function CatalogPage({ searchParams }: Props) {
     throw new Error("Failed to load catalog")
   }
 
-  const products = (productsRes.data ?? []) as unknown as Product[]
+  const products = normalizeProducts(productsRes.data ?? [])
   const producers = (producersRes.data ?? []) as Producer[]
   const categories = (categoriesRes.data ?? []) as Category[]
 

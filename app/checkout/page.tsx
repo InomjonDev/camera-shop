@@ -7,17 +7,11 @@ import { useCart } from "@/components/cart-context"
 import { applyDiscount } from "@/lib/loyalty"
 import { formatUSD } from "@/lib/money"
 import { PageTransition } from "@/components/page-transition"
+import type { CheckoutInfo } from "@/lib/types"
 import {
   checkoutAction,
   getCheckoutInfo,
 } from "@/app/checkout/actions"
-
-type CheckoutInfo = {
-  customerId: string
-  fullName: string
-  tierName: string | null
-  discountPct: number
-}
 
 export default function CheckoutPage() {
   const router = useRouter()
@@ -66,18 +60,21 @@ export default function CheckoutPage() {
     e.preventDefault()
     setBusy(true)
     setError(null)
-    const form = new FormData(e.currentTarget)
-    const notes = String(form.get("notes") ?? "")
-    const result = await checkoutAction(items, notes)
-    setBusy(false)
-    if (result.error) {
-      setError(result.error)
-      return
+    try {
+      const form = new FormData(e.currentTarget)
+      const notes = String(form.get("notes") ?? "")
+      const result = await checkoutAction(items, notes)
+      if (result.error) {
+        setError(result.error)
+        return
+      }
+      clear()
+      router.push(`/orders/${result.orderId}?placed=1`, {
+        transitionTypes: ["nav-forward"],
+      })
+    } finally {
+      setBusy(false)
     }
-    clear()
-    router.push(`/orders/${result.orderId}?placed=1`, {
-      transitionTypes: ["nav-forward"],
-    })
   }
 
   return (
