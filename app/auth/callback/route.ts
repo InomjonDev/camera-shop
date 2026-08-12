@@ -15,6 +15,9 @@ export async function GET(request: Request) {
     const supabase = await createClient()
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) return NextResponse.redirect(`${origin}${safeNext}`)
+    console.error("[auth/callback] exchangeCodeForSession failed:", error.code, error.message)
+  } else {
+    console.error("[auth/callback] missing code in callback", request.url)
   }
 
   return NextResponse.redirect(`${origin}/login?error=Could not sign in with Google`)

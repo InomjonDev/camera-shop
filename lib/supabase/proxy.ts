@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server"
 import { getSupabaseEnv } from "@/lib/supabase/env"
 
 export async function updateSession(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({ request })
+  const supabaseResponse = NextResponse.next({ request })
 
   // Middleware should never 500 the whole site over missing config; without
   // envs there is no session to refresh anyway, so fall through unauthenticated.
